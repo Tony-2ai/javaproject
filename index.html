@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CleanZone – Let’s Clean Our Cities Together</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="enhanced-styles.css">
+  <script>
+    // Tailwind dark mode toggle
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    }
+    // On load, set theme from localStorage
+    if (localStorage.theme === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .fade-in { opacity: 0; transform: translateY(40px); transition: all 0.7s cubic-bezier(.77,0,.18,1); }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .eco-anim { animation: ecoFloat 3s ease-in-out infinite alternate; }
+    @keyframes ecoFloat { 0% { transform: translateY(0); } 100% { transform: translateY(-18px); } }
+    
+    /* Page Transition Styles */
+    .page-transition {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #10b981, #059669, #047857);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .page-transition.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .transition-content {
+      text-align: center;
+      color: white;
+      transform: scale(0.8);
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .page-transition.active .transition-content {
+      transform: scale(1);
+    }
+    
+    .transition-logo {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: logoFadeIn 0.8s ease-out 0.2s forwards;
+    }
+    
+    .transition-text {
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: textFadeIn 0.8s ease-out 0.4s forwards;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+      animation: spinnerFadeIn 0.8s ease-out 0.6s forwards, spin 1s linear 0.6s infinite;
+    }
+    
+    @keyframes logoFadeIn {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(20px); }
+    }
+    
+    @keyframes textFadeIn {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(15px); }
+    }
+    
+    @keyframes spinnerFadeIn {
+      to { opacity: 1; }
+      from { opacity: 0; }
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Page slide animations */
+    body.page-transitioning {
+      overflow: hidden;
+    }
+    
+    .page-slide-out {
+      animation: slideOut 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    
+    @keyframes slideOut {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-100px); opacity: 0; }
+    }
+    /* Enhanced floating elements */
+    .floating-element {
+      position: absolute;
+      border-radius: 50%;
+      z-index: 1;
+      filter: blur(0.5px);
+    }
+    .bubble1 { 
+      width: 150px; height: 150px; 
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.1));
+      left: 5vw; top: 15vh; 
+      animation: floatBubble1 12s ease-in-out infinite;
+    }
+    .bubble2 { 
+      width: 100px; height: 100px; 
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.1));
+      right: 8vw; top: 25vh; 
+      animation: floatBubble2 15s ease-in-out infinite;
+    }
+    .bubble3 { 
+      width: 80px; height: 80px; 
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(34, 197, 94, 0.1));
+      left: 50vw; bottom: 20vh; 
+      animation: floatBubble3 10s ease-in-out infinite;
+    }
+    .bubble4 {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(52, 211, 153, 0.15));
+      right: 20vw; bottom: 30vh;
+      animation: floatBubble4 18s ease-in-out infinite;
+    }
+    @keyframes floatBubble1 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.6; }
+      25% { transform: translate(30px, -50px) rotate(90deg) scale(1.1); opacity: 0.8; }
+      50% { transform: translate(-20px, -80px) rotate(180deg) scale(0.9); opacity: 0.4; }
+      75% { transform: translate(-40px, -30px) rotate(270deg) scale(1.05); opacity: 0.7; }
+    }
+    @keyframes floatBubble2 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.5; }
+      33% { transform: translate(-40px, 60px) rotate(120deg) scale(1.2); opacity: 0.8; }
+      66% { transform: translate(20px, 30px) rotate(240deg) scale(0.8); opacity: 0.3; }
+    }
+    @keyframes floatBubble3 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.7; }
+      50% { transform: translate(50px, -70px) rotate(180deg) scale(1.3); opacity: 0.9; }
+    }
+    @keyframes floatBubble4 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.4; }
+      25% { transform: translate(-30px, 40px) rotate(90deg) scale(1.1); opacity: 0.7; }
+      50% { transform: translate(40px, -20px) rotate(180deg) scale(0.9); opacity: 0.5; }
+      75% { transform: translate(-20px, -60px) rotate(270deg) scale(1.2); opacity: 0.8; }
+    }
+    /* Animated scroll arrow */
+    .scroll-arrow {
+      display: flex; justify-content: center; align-items: center;
+      margin-top: 2.5rem;
+      z-index: 2;
+    }
+    .arrow-down {
+      width: 32px; height: 32px;
+      animation: bounceArrow 1.5s infinite;
+      color: #2ecc40;
+      opacity: 0.7;
+    }
+    @keyframes bounceArrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(12px); }
+    }
+    /* Card hover effect */
+    .how-card {
+      transition: transform 0.25s cubic-bezier(.77,0,.18,1), box-shadow 0.25s cubic-bezier(.77,0,.18,1);
+    }
+    .how-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 8px 32px #2ecc4033;
+    }
+    /* Stunning Hero Background */
+    .hero-bg {
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(240, 253, 244, 0.8) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(236, 253, 245, 0.8) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%2310b981;stop-opacity:0.1"/><stop offset="100%" style="stop-color:%2334d399;stop-opacity:0.05"/></linearGradient></defs><rect width="1200" height="800" fill="url(%23grad1)"/><g filter="url(%23glow)" opacity="0.6"><circle cx="200" cy="150" r="60" fill="%2310b981" opacity="0.1"><animate attributeName="cy" values="150;120;150" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.1;0.3;0.1" dur="6s" repeatCount="indefinite"/></circle><circle cx="800" cy="200" r="40" fill="%2334d399" opacity="0.15"><animate attributeName="cx" values="800;850;800" dur="8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.4;0.15" dur="8s" repeatCount="indefinite"/></circle><circle cx="600" cy="400" r="80" fill="%2310b981" opacity="0.08"><animate attributeName="r" values="80;120;80" dur="10s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.08;0.2;0.08" dur="10s" repeatCount="indefinite"/></circle></g><g opacity="0.3"><path d="M0,600 Q300,550 600,600 T1200,600" stroke="%2310b981" stroke-width="2" fill="none" opacity="0.4"><animate attributeName="d" values="M0,600 Q300,550 600,600 T1200,600;M0,580 Q300,530 600,580 T1200,580;M0,600 Q300,550 600,600 T1200,600" dur="12s" repeatCount="indefinite"/></path><path d="M0,650 Q400,600 800,650 T1200,650" stroke="%2334d399" stroke-width="1.5" fill="none" opacity="0.3"><animate attributeName="d" values="M0,650 Q400,600 800,650 T1200,650;M0,630 Q400,580 800,630 T1200,630;M0,650 Q400,600 800,650 T1200,650" dur="15s" repeatCount="indefinite"/></path></g></svg>');
+      background-size: cover;
+      background-position: center;
+      animation: backgroundShift 20s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes backgroundShift {
+      0%, 100% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(-20px) scale(1.02); }
+    }
+    /* Enhanced floating animations */
+    @keyframes animate-float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    .animate-float {
+      animation: animate-float 6s ease-in-out infinite;
+    }
+    /* Enhanced fade in animations */
+    @keyframes animate-slide-in-right {
+      from { opacity: 0; transform: translateX(50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-slide-in-right {
+      animation: animate-slide-in-right 0.8s ease-out;
+    }
+    /* Particle System */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: linear-gradient(45deg, #10b981, #34d399);
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+    .particle1 {
+      top: 20%;
+      left: 10%;
+      animation: particleFloat1 8s ease-in-out infinite;
+    }
+    .particle2 {
+      top: 60%;
+      left: 80%;
+      animation: particleFloat2 12s ease-in-out infinite;
+    }
+    .particle3 {
+      top: 40%;
+      left: 30%;
+      animation: particleFloat3 10s ease-in-out infinite;
+    }
+    .particle4 {
+      top: 80%;
+      left: 60%;
+      animation: particleFloat4 15s ease-in-out infinite;
+    }
+    .particle5 {
+      top: 30%;
+      left: 90%;
+      animation: particleFloat5 9s ease-in-out infinite;
+    }
+    .particle6 {
+      top: 70%;
+      left: 20%;
+      animation: particleFloat6 11s ease-in-out infinite;
+    }
+    @keyframes particleFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      25% { transform: translate(50px, -30px) scale(1.5); opacity: 1; }
+      50% { transform: translate(-30px, -60px) scale(0.8); opacity: 0.4; }
+      75% { transform: translate(20px, -40px) scale(1.2); opacity: 0.8; }
+    }
+    @keyframes particleFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+      33% { transform: translate(-40px, 50px) scale(1.3); opacity: 0.9; }
+      66% { transform: translate(30px, -20px) scale(0.9); opacity: 0.5; }
+    }
+    @keyframes particleFloat3 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+      50% { transform: translate(60px, -80px) scale(1.4); opacity: 1; }
+    }
+    @keyframes particleFloat4 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+      25% { transform: translate(-50px, 40px) scale(1.1); opacity: 0.8; }
+      50% { transform: translate(40px, -30px) scale(0.7); opacity: 0.3; }
+      75% { transform: translate(-20px, -50px) scale(1.3); opacity: 0.9; }
+    }
+    @keyframes particleFloat5 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      40% { transform: translate(-60px, 30px) scale(1.2); opacity: 1; }
+      80% { transform: translate(20px, -40px) scale(0.8); opacity: 0.4; }
+    }
+    @keyframes particleFloat6 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+      30% { transform: translate(40px, -50px) scale(1.4); opacity: 0.9; }
+      70% { transform: translate(-30px, 20px) scale(0.9); opacity: 0.5; }
+    }
+    /* Enhanced navbar with glass effect */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-green-100 min-h-screen text-green-900 transition-colors duration-300 relative overflow-x-hidden">
+  
+  <!-- Page Transition Overlay -->
+  <div class="page-transition" id="pageTransition">
+    <div class="transition-content">
+      <div class="transition-logo">CleanZone</div>
+      <div class="transition-text">Loading...</div>
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+  <!-- Enhanced Floating Elements -->
+  <div class="floating-element bubble1"></div>
+  <div class="floating-element bubble2"></div>
+  <div class="floating-element bubble3"></div>
+  
+  <!-- Particle System -->
+  <div class="particles">
+    <div class="particle particle1"></div>
+    <div class="particle particle2"></div>
+    <div class="particle particle3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 w-full glass-nav z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+      <div class="font-extrabold text-2xl text-green-600 tracking-wide">CleanZone</div>
+      <ul class="flex gap-6 font-semibold text-green-900">
+        <li><a href="#" class="hover:text-green-600 transition">Home</a></li>
+        <li><a href="login.html" class="hover:text-green-600 transition">Login</a></li>
+        <li><a href="signup.html" class="hover:text-green-600 transition">Signup</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="pt-28 pb-16 md:pb-24 relative z-10 overflow-hidden hero-bg">
+    <!-- Spectacular Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-emerald-300/40 to-green-400/30 rounded-full blur-3xl animate-pulse"></div>
+      <div class="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-gradient-to-tr from-blue-300/30 to-emerald-300/40 rounded-full blur-3xl animate-float"></div>
+      <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-green-200/20 to-emerald-200/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+      
+      <!-- Floating geometric shapes -->
+      <div class="absolute top-20 right-20 w-16 h-16 bg-gradient-to-br from-emerald-400/60 to-green-500/40 rounded-2xl rotate-45 animate-float" style="animation-delay: 1s;"></div>
+      <div class="absolute bottom-32 left-32 w-12 h-12 bg-gradient-to-br from-green-400/50 to-emerald-500/30 rounded-full animate-pulse" style="animation-delay: 3s;"></div>
+      <div class="absolute top-1/3 left-20 w-8 h-8 bg-gradient-to-br from-emerald-500/70 to-green-600/50 rounded-lg rotate-12 animate-float" style="animation-delay: 0.5s;"></div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between px-6 relative z-10">
+      <!-- Left: Enhanced Text & CTA -->
+      <div class="w-full lg:w-1/2 mb-12 lg:mb-0">
+        <div class="animate-fade-in-up">
+          <div class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium mb-6">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            Making Cities Cleaner
+          </div>
+          <h1 class="text-5xl lg:text-7xl font-black text-gray-900 mb-6 leading-tight">
+            Let's Clean Our 
+            <span class="bg-gradient-to-r from-emerald-600 via-green-500 to-teal-500 bg-clip-text text-transparent animate-pulse">Cities</span> 
+            Together
+          </h1>
+        </div>
+        
+        <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+          <p class="text-xl text-gray-600 mb-8 leading-relaxed max-w-lg">
+            Join thousands of citizens and cleaners making our communities cleaner. Report waste instantly, get it cleaned quickly.
+          </p>
+        </div>
+        
+        <div class="animate-fade-in-up flex flex-col sm:flex-row gap-4 mb-8" style="animation-delay: 0.4s;">
+          <a href="signup.html?role=user" class="btn btn-primary btn-lg group">
+            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Report Waste Now
+          </a>
+          <a href="signup.html?role=admin" class="btn btn-secondary btn-lg group">
+            <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            Join as Cleaner
+          </a>
+        </div>
+        
+        <div class="animate-fade-in-up flex items-center gap-6 text-sm text-gray-500" style="animation-delay: 0.6s;">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+            <span>Clean Environment Initiative</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+            </svg>
+            <span>Community Driven</span>
+          </div>
+        </div>
+        
+        <div class="scroll-arrow animate-fade-in-up" style="animation-delay: 0.8s;">
+          <a href="#how" aria-label="Scroll to How It Works" class="group">
+            <svg class="arrow-down group-hover:translate-y-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      
+      <!-- Right: How It Works Section -->
+      <div class="w-full lg:w-1/2">
+        <div class="bg-white/20 backdrop-blur-sm rounded-xl p-8 border border-emerald-200/30">
+          <div class="text-center mb-10">
+            <h2 class="text-4xl font-black text-transparent bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 bg-clip-text mb-3 tracking-tight">How It Works</h2>
+            <p class="text-lg text-emerald-600/90 font-medium leading-relaxed">Simple steps to transform your city</p>
+          </div>
+          
+          <div class="space-y-8">
+            <!-- Step 1 -->
+            <div class="flex items-start space-x-5">
+              <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center text-white text-lg font-black shadow-lg shadow-emerald-200/30">
+                1
+              </div>
+              <div class="pt-1">
+                <h3 class="text-xl font-bold text-emerald-700 mb-2 tracking-tight">Report Waste</h3>
+                <p class="text-emerald-600/90 leading-relaxed font-medium">Take a photo and submit a waste report in your area with just a few taps.</p>
+              </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="flex items-start space-x-5">
+              <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center text-white text-lg font-black shadow-lg shadow-emerald-200/30">
+                2
+              </div>
+              <div class="pt-1">
+                <h3 class="text-xl font-bold text-emerald-700 mb-2 tracking-tight">Cleaners Respond</h3>
+                <p class="text-emerald-600/90 leading-relaxed font-medium">Professional cleaners receive instant notifications and respond quickly to handle the cleanup.</p>
+              </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="flex items-start space-x-5">
+              <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center text-white text-lg font-black shadow-lg shadow-emerald-200/30">
+                3
+              </div>
+              <div class="pt-1">
+                <h3 class="text-xl font-bold text-emerald-700 mb-2 tracking-tight">City Gets Cleaner</h3>
+                <p class="text-emerald-600/90 leading-relaxed font-medium">Everyone benefits from a cleaner, healthier environment and stronger community bonds.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <script>
+    // Page Transition System
+    function initPageTransitions() {
+      const transition = document.getElementById('pageTransition');
+      
+      // Handle all navigation links
+      document.addEventListener('click', function(e) {
+        const link = e.target.closest('a[href]');
+        if (link && link.href && !link.href.startsWith('#') && !link.target) {
+          e.preventDefault();
+          
+          // Show transition
+          document.body.classList.add('page-transitioning');
+          transition.classList.add('active');
+          
+          // Navigate after animation
+          setTimeout(() => {
+            window.location.href = link.href;
+          }, 800);
+        }
+      });
+      
+      // Handle browser back/forward
+      window.addEventListener('pageshow', function(e) {
+        if (e.persisted) {
+          transition.classList.remove('active');
+          document.body.classList.remove('page-transitioning');
+        }
+      });
+      
+      // Hide transition on page load
+      window.addEventListener('load', function() {
+        setTimeout(() => {
+          transition.classList.remove('active');
+          document.body.classList.remove('page-transitioning');
+        }, 100);
+      });
+    }
+    
+    // Animate fade-in on scroll
+    function onScrollFadeIn() {
+      document.querySelectorAll('.fade-in').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) {
+          el.classList.add('visible');
+        }
+      });
+    }
+    
+    // Initialize everything
+    document.addEventListener('DOMContentLoaded', function() {
+      initPageTransitions();
+      onScrollFadeIn();
+    });
+    
+    window.addEventListener('scroll', onScrollFadeIn);
+    window.addEventListener('load', onScrollFadeIn);
+  </script>
+</body>
+</html>

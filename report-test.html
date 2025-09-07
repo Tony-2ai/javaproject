@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Test</title>
+</head>
+<body>
+    <h2>Test Report Form</h2>
+    <form id="testForm">
+        <div>
+            <label for="location">Location:</label>
+            <input type="text" id="location" name="location" required>
+        </div>
+        <div>
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" required></textarea>
+        </div>
+        <div>
+            <label for="photo">Photo:</label>
+            <input type="file" id="photo" name="photo" accept="image/*">
+        </div>
+        <button type="submit">Submit Test</button>
+    </form>
+
+    <script>
+        document.getElementById('testForm').onsubmit = async function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const userId = localStorage.getItem('userId') || '1'; // Use stored ID or test ID
+            const location = document.getElementById('location').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const photoInput = document.getElementById('photo');
+
+            // Validate inputs
+            if (!location) {
+                alert('Please enter a location');
+                document.getElementById('location').focus();
+                return;
+            }
+
+            if (!description) {
+                alert('Please enter a description');
+                document.getElementById('description').focus();
+                return;
+            }
+
+            // Create form data
+            console.log('Creating form data...');
+            const formData = new FormData();
+            formData.append('userId', userId);
+            formData.append('location', location);
+            formData.append('description', description);
+            
+            if (photoInput.files[0]) {
+                console.log('Adding photo:', photoInput.files[0].name);
+                formData.append('photo', photoInput.files[0]);
+            }
+
+            // Log form data (for debugging)
+            console.log('Form data contents:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key + ':', value instanceof File ? value.name : value);
+            }
+
+            try {
+                console.log('Sending request to server...');
+                const response = await fetch('http://localhost:8080/reports', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('Response status:', response.status);
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${responseText}`);
+                }
+
+                try {
+                    const result = JSON.parse(responseText);
+                    console.log('Success:', result);
+                    alert('Report submitted successfully!');
+                    document.getElementById('testForm').reset();
+                } catch (e) {
+                    console.error('Error parsing JSON:', e);
+                    alert('Server response was not in the expected format');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting report: ' + error.message);
+            }
+        };
+    </script>
+</body>
+</html>

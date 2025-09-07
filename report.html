@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Waste – CleanZone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="enhanced-styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(44,204,64,0.08);
+      z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-bg[hidden] { display: none; }
+    .leaflet-container { border-radius: 12px; }
+    .add-photo-btn {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem;
+      background: #eafaf1;
+      color: #2ecc40;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      border: 2px solid #b2f7ef;
+      transition: background 0.2s, color 0.2s, border 0.2s;
+    }
+    .add-photo-btn:hover {
+      background: #b2f7ef;
+      color: #145a32;
+      border-color: #2ecc40;
+    }
+    .photo-preview {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: center;
+    }
+    .photo-preview img {
+      max-width: 120px;
+      max-height: 120px;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px #2ecc4033;
+    }
+    .success-check {
+      display: flex; justify-content: center; align-items: center;
+      font-size: 2.5rem;
+      color: #2ecc40;
+      animation: checkPop 0.7s cubic-bezier(.77,0,.18,1);
+    }
+    @keyframes checkPop {
+      0% { opacity: 0; transform: scale(0.7) rotate(-20deg); }
+      80% { opacity: 1; transform: scale(1.1) rotate(10deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    /* Enhanced floating elements */
+    .floating-element {
+      position: absolute;
+      border-radius: 50%;
+      z-index: 1;
+      filter: blur(0.5px);
+    }
+    .bubble1 { 
+      width: 150px; height: 150px; 
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.1));
+      left: 5vw; top: 15vh; 
+      animation: floatBubble1 12s ease-in-out infinite;
+    }
+    .bubble2 { 
+      width: 100px; height: 100px; 
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.1));
+      right: 8vw; top: 25vh; 
+      animation: floatBubble2 15s ease-in-out infinite;
+    }
+    .bubble3 { 
+      width: 80px; height: 80px; 
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(34, 197, 94, 0.1));
+      left: 50vw; bottom: 20vh; 
+      animation: floatBubble3 10s ease-in-out infinite;
+    }
+    @keyframes floatBubble1 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.6; }
+      25% { transform: translate(30px, -50px) rotate(90deg) scale(1.1); opacity: 0.8; }
+      50% { transform: translate(-20px, -80px) rotate(180deg) scale(0.9); opacity: 0.4; }
+      75% { transform: translate(-40px, -30px) rotate(270deg) scale(1.05); opacity: 0.7; }
+    }
+    @keyframes floatBubble2 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.5; }
+      33% { transform: translate(-40px, 60px) rotate(120deg) scale(1.2); opacity: 0.8; }
+      66% { transform: translate(20px, 30px) rotate(240deg) scale(0.8); opacity: 0.3; }
+    }
+    @keyframes floatBubble3 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.7; }
+      50% { transform: translate(50px, -70px) rotate(180deg) scale(1.3); opacity: 0.9; }
+    }
+    /* Particle System */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: linear-gradient(45deg, #10b981, #34d399);
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+    .particle1 {
+      top: 20%;
+      left: 10%;
+      animation: particleFloat1 8s ease-in-out infinite;
+    }
+    .particle2 {
+      top: 60%;
+      left: 80%;
+      animation: particleFloat2 12s ease-in-out infinite;
+    }
+    .particle3 {
+      top: 40%;
+      left: 30%;
+      animation: particleFloat3 10s ease-in-out infinite;
+    }
+    @keyframes particleFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      25% { transform: translate(50px, -30px) scale(1.5); opacity: 1; }
+      50% { transform: translate(-30px, -60px) scale(0.8); opacity: 0.4; }
+      75% { transform: translate(20px, -40px) scale(1.2); opacity: 0.8; }
+    }
+    @keyframes particleFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+      33% { transform: translate(-40px, 50px) scale(1.3); opacity: 0.9; }
+      66% { transform: translate(30px, -20px) scale(0.9); opacity: 0.5; }
+    }
+    @keyframes particleFloat3 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+      50% { transform: translate(60px, -80px) scale(1.4); opacity: 1; }
+    }
+    /* Enhanced navbar with glass effect */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    /* Stunning Background */
+    .stunning-bg {
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(240, 253, 244, 0.8) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(236, 253, 245, 0.8) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .stunning-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%2310b981;stop-opacity:0.1"/><stop offset="100%" style="stop-color:%2334d399;stop-opacity:0.05"/></linearGradient></defs><rect width="1200" height="800" fill="url(%23grad1)"/><g filter="url(%23glow)" opacity="0.6"><circle cx="200" cy="150" r="60" fill="%2310b981" opacity="0.1"><animate attributeName="cy" values="150;120;150" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.1;0.3;0.1" dur="6s" repeatCount="indefinite"/></circle><circle cx="800" cy="200" r="40" fill="%2334d399" opacity="0.15"><animate attributeName="cx" values="800;850;800" dur="8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.4;0.15" dur="8s" repeatCount="indefinite"/></circle></g></svg>');
+      background-size: cover;
+      background-position: center;
+      animation: backgroundShift 20s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes backgroundShift {
+      0%, 100% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(-20px) scale(1.02); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-green-100 min-h-screen text-green-900 transition-colors duration-300 relative overflow-x-hidden">
+  <!-- Enhanced Floating Elements -->
+  <div class="floating-element bubble1"></div>
+  <div class="floating-element bubble2"></div>
+  <div class="floating-element bubble3"></div>
+  
+  <!-- Particle System -->
+  <div class="particles">
+    <div class="particle particle1"></div>
+    <div class="particle particle2"></div>
+    <div class="particle particle3"></div>
+  </div>
+
+  <!-- Navigation Header -->
+  <nav class="fixed top-0 left-0 w-full glass-nav z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+      <div class="font-extrabold text-2xl text-green-600 tracking-wide">CleanZone</div>
+      <ul class="flex gap-6 font-semibold text-green-900">
+        <li><a href="index.html" class="hover:text-green-600 transition">Home</a></li>
+        <li><a href="report-history.html" class="hover:text-green-600 transition">History</a></li>
+        <li><a href="#" class="text-green-600">Report</a></li>
+      </ul>
+      <div class="flex items-center">
+        <button id="logoutBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="w-full flex flex-col items-center justify-center min-h-screen p-4 pt-20 stunning-bg relative overflow-hidden">
+    <!-- Spectacular Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-emerald-300/40 to-green-400/30 rounded-full blur-3xl animate-pulse"></div>
+      <div class="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-gradient-to-tr from-blue-300/30 to-emerald-300/40 rounded-full blur-3xl animate-float"></div>
+      <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-r from-green-200/20 to-emerald-200/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+      
+      <!-- Floating geometric shapes -->
+      <div class="absolute top-20 right-20 w-12 h-12 bg-gradient-to-br from-emerald-400/60 to-green-500/40 rounded-2xl rotate-45 animate-float" style="animation-delay: 1s;"></div>
+      <div class="absolute bottom-32 left-32 w-8 h-8 bg-gradient-to-br from-green-400/50 to-emerald-500/30 rounded-full animate-pulse" style="animation-delay: 3s;"></div>
+    </div>
+    <section class="w-full flex flex-col items-center justify-center pt-8 pb-4">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-green-700 mb-2 text-center">Let's Clean Our Cities Together.</h1>
+      <p class="text-lg md:text-xl text-green-800 text-center max-w-xl mb-6">Report waste instantly, help your community, and earn rewards for making a difference. Your action matters!</p>
+    </section>
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-10 max-w-lg w-full flex flex-col items-center fade-in border-2 border-green-100 relative z-10" style="box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.1);">
+      <div class="flex justify-center items-center mb-3">
+        <svg class="h-12 w-12 md:h-16 md:w-16 text-green-500" fill="none" viewBox="0 0 48 48" stroke="currentColor" stroke-width="2">
+          <rect x="14" y="18" width="20" height="18" rx="3" fill="#eafaf1" stroke="#2ecc40"/>
+          <rect x="20" y="10" width="8" height="8" rx="2" fill="#b2f7ef" stroke="#2ecc40"/>
+          <line x1="18" y1="22" x2="18" y2="32" stroke="#2ecc40" stroke-width="2.5"/>
+          <line x1="24" y1="22" x2="24" y2="32" stroke="#2ecc40" stroke-width="2.5"/>
+          <line x1="30" y1="22" x2="30" y2="32" stroke="#2ecc40" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-green-700 mb-2 text-center">Report Waste</h2>
+      <p class="text-green-800 mb-6 text-center">Help keep your community clean by reporting waste issues below.</p>
+      <form id="reportForm" autocomplete="off" class="w-full flex flex-col items-center">
+        <div class="mb-5 w-full">
+          <div class="flex items-center justify-between mb-2">
+            <label for="locationInput" class="text-sm font-medium text-green-700">Location <span class="text-red-500">*</span></label>
+            <button type="button" id="detectLocation" class="text-xs text-green-600 hover:text-green-700">
+              Detect My Location
+            </button>
+          </div>
+          <div class="relative">
+            <input type="text" id="locationInput" name="location" required
+                   class="w-full px-4 py-2 rounded-lg border-2 border-green-100 focus:border-green-500 focus:outline-none"
+                   placeholder="Enter or detect location">
+            <button type="button" id="pickOnMap"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-green-600 hover:text-green-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-5 w-full">
+          <label for="wasteType" class="block text-sm font-medium text-green-700 mb-2">
+            Type of Waste <span class="text-red-500">*</span>
+          </label>
+          <select id="wasteType" name="wasteType" required
+                  class="w-full px-4 py-2 rounded-lg border-2 border-green-100 focus:border-green-500 focus:outline-none">
+            <option value="">Select waste type...</option>
+            <option value="Household">Household Waste</option>
+            <option value="Construction">Construction Debris</option>
+            <option value="Green">Green/Garden Waste</option>
+            <option value="Electronic">Electronic Waste</option>
+            <option value="Hazardous">Hazardous Waste</option>
+            <option value="Industrial">Industrial Waste</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="mb-5 w-full">
+          <label for="description" class="block text-sm font-medium text-green-700 mb-2">
+            Description <span class="text-red-500">*</span>
+          </label>
+          <textarea id="description" name="description" rows="3" required
+                    class="w-full px-4 py-2 rounded-lg border-2 border-green-100 focus:border-green-500 focus:outline-none resize-none"
+                    placeholder="Describe the waste issue..."></textarea>
+        </div>
+
+        <div class="mb-8 w-full">
+          <div class="add-photo-btn" id="addPhotoBtn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Add Photo (Optional)
+          </div>
+          <input type="file" id="photoInput" accept="image/*" class="hidden">
+          <div id="photoPreview" class="photo-preview"></div>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-green-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-green-700 transition duration-200">
+          Submit Report
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Map Modal -->
+  <div id="mapModalBg" class="modal-bg" hidden>
+    <div class="bg-white rounded-2xl p-6 w-full max-w-2xl mx-4 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-green-800">Select Location</h3>
+        <button onclick="document.getElementById('mapModalBg').hidden = true"
+                class="text-gray-500 hover:text-gray-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="leafletMap" style="height: 400px;"></div>
+      <div class="flex justify-end mt-4">
+        <button id="selectLocationBtn"
+                class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+          Select This Location
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Check authentication
+    if (!localStorage.getItem('userId')) {
+      window.location.href = 'login.html';
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('userId');
+      window.location.href = 'login.html';
+    });
+
+    let userLocation = null;
+    let map = null;
+    let marker = null;
+    let watchId = null;
+
+    // Improved location detection
+    document.getElementById('detectLocation').onclick = function() {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser');
+        return;
+      }
+
+      // Show loading state
+      const detectBtn = this;
+      const originalText = detectBtn.textContent;
+      detectBtn.textContent = 'Detecting...';
+      detectBtn.disabled = true;
+
+      // Options for better accuracy
+      const options = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      };
+
+      function onLocationSuccess(position) {
+        const { latitude, longitude } = position.coords;
+        const locationInput = document.getElementById('locationInput');
+        
+        // Reverse geocoding using OpenStreetMap Nominatim
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`)
+          .then(response => response.json())
+          .then(data => {
+            const address = data.display_name;
+            locationInput.value = address;
+            userLocation = { lat: latitude, lng: longitude, address: address };
+            
+            // Update map if open
+            if (map && marker) {
+              const latLng = L.latLng(latitude, longitude);
+              marker.setLatLng(latLng);
+              map.setView(latLng, 16);
+            }
+          })
+          .catch(error => {
+            console.error('Error getting address:', error);
+            locationInput.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+            userLocation = { lat: latitude, lng: longitude };
+          })
+          .finally(() => {
+            detectBtn.textContent = originalText;
+            detectBtn.disabled = false;
+          });
+      }
+
+      function onLocationError(error) {
+        let message = 'Error detecting location: ';
+        switch(error.code) {
+          case error.PERMISSION_DENIED:
+            message += 'Please enable location access in your browser settings.';
+            break;
+          case error.POSITION_UNAVAILABLE:
+            message += 'Location information is unavailable.';
+            break;
+          case error.TIMEOUT:
+            message += 'Location request timed out.';
+            break;
+          default:
+            message += 'An unknown error occurred.';
+        }
+        alert(message);
+        detectBtn.textContent = originalText;
+        detectBtn.disabled = false;
+      }
+
+      navigator.geolocation.getCurrentPosition(onLocationSuccess, onLocationError, options);
+    };
+
+    // Map picker
+    document.getElementById('pickOnMap').onclick = function() {
+      document.getElementById('mapModalBg').hidden = false;
+      setTimeout(() => {
+        if (!map) {
+          // Start with user's location if available, otherwise use a default view
+          const startPos = userLocation ? [userLocation.lat, userLocation.lng] : [0, 0];
+          const startZoom = userLocation ? 16 : 2;
+          
+          map = L.map('leafletMap').setView(startPos, startZoom);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+          }).addTo(map);
+
+          if (userLocation) {
+            marker = L.marker([userLocation.lat, userLocation.lng]).addTo(map);
+          }
+
+          map.on('click', function(e) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker(e.latlng).addTo(map);
+            
+            // Reverse geocode the clicked location
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${e.latlng.lat}&lon=${e.latlng.lng}&format=json`)
+              .then(response => response.json())
+              .then(data => {
+                marker.bindPopup(data.display_name).openPopup();
+              })
+              .catch(console.error);
+          });
+        }
+        map.invalidateSize();
+      }, 200);
+    };
+
+    document.getElementById('selectLocationBtn').onclick = function() {
+      if (marker) {
+        const latlng = marker.getLatLng();
+        
+        // Reverse geocode the selected location
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latlng.lat}&lon=${latlng.lng}&format=json`)
+          .then(response => response.json())
+          .then(data => {
+            document.getElementById('locationInput').value = data.display_name;
+            document.getElementById('mapModalBg').hidden = true;
+          })
+          .catch(error => {
+            console.error('Error getting address:', error);
+            document.getElementById('locationInput').value = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+            document.getElementById('mapModalBg').hidden = true;
+          });
+      } else {
+        alert('Please select a location on the map.');
+      }
+    };
+
+    // Add Photo button logic
+    const addPhotoBtn = document.getElementById('addPhotoBtn');
+    const photoInput = document.getElementById('photoInput');
+    const photoPreview = document.getElementById('photoPreview');
+
+    addPhotoBtn.onclick = function() {
+      photoInput.click();
+    };
+
+    photoInput.onchange = function() {
+      photoPreview.innerHTML = '';
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          photoPreview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    // Report form submission
+    document.getElementById('reportForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const userId = localStorage.getItem('userId');
+      const locationInput = document.getElementById('locationInput');
+      const descriptionInput = document.getElementById('description');
+      const photoInput = document.getElementById('photoInput');
+
+      try {
+        const formData = new FormData();
+        formData.append('userId', userId);
+        formData.append('location', locationInput.value);
+        formData.append('wasteType', document.getElementById('wasteType').value);
+        formData.append('description', descriptionInput.value);
+        if (photoInput.files[0]) {
+          formData.append('photo', photoInput.files[0]);
+        }
+
+        const response = await fetch('http://localhost:8080/reports', {
+          method: 'POST',
+          body: formData,
+          // Don't set Content-Type header, let the browser set it with the boundary parameter
+          headers: {
+            // Remove any default headers that might interfere with the multipart/form-data
+            'Accept': 'application/json',
+          }
+        });
+
+        if (response.ok) {
+          // Clear form
+          locationInput.value = '';
+          descriptionInput.value = '';
+          photoPreview.innerHTML = '';
+          
+          // Show success message
+          const form = document.getElementById('reportForm');
+          form.innerHTML = `
+            <div class="text-center">
+              <div class="success-check mb-4">✓</div>
+              <h3 class="text-xl font-bold text-green-700 mb-2">Thank You!</h3>
+              <p class="text-green-600 mb-6">Your report has been submitted successfully.</p>
+              <button type="button" onclick="window.location.reload()"
+                      class="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-700 transition duration-200">
+                Submit Another Report
+              </button>
+            </div>
+          `;
+        } else {
+          throw new Error('Failed to submit report');
+        }
+      } catch (error) {
+        alert('Failed to submit report. Please try again.');
+      }
+    };
+  </script>
+</body>
+</html>

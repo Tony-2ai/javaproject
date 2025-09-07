@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cleaner Dashboard – CleanZone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="enhanced-styles.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .dashboard-card {
+      transition: all 0.3s ease;
+      animation: fadeIn 0.5s ease-out;
+    }
+    .dashboard-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(46, 204, 64, 0.15);
+    }
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .status-new {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+    .status-in-progress {
+      background-color: #E0F2FE;
+      color: #075985;
+    }
+    .status-completed {
+      background-color: #DCFCE7;
+      color: #166534;
+    }
+    .stats-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fff4 100%);
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .stats-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(46, 204, 64, 0.1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-active {
+      color: #166534;
+      border-color: #166534;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-green-100 min-h-screen text-green-900">
+  <!-- Navigation Header -->
+  <nav class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-sm shadow-sm z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <a href="index.html" class="flex items-center gap-2">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="text-xl font-bold text-green-600">CleanZone</span>
+          </a>
+        </div>
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span id="workerName" class="text-green-700 font-medium"></span>
+          </div>
+          <button id="logoutBtn" class="text-red-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
+    <!-- Enhanced Dashboard Header with Stats -->
+    <div class="mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-8 gap-4">
+        <div class="animate-fade-in-up">
+          <h1 class="text-4xl font-bold text-gray-900 mb-2">
+            Welcome Back, <span id="welcomeName" class="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">Cleaner</span>!
+          </h1>
+          <p class="text-gray-600">Manage your cleaning tasks and track your progress</p>
+        </div>
+        <div class="animate-fade-in-up flex items-center gap-4" style="animation-delay: 0.2s;">
+          <div class="text-sm text-gray-500" id="lastUpdate"></div>
+          <button class="btn btn-outline btn-sm" onclick="location.reload()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card cursor-pointer group animate-fade-in-up hover:scale-105 transition-transform" onclick="setFilter('new')" style="animation-delay: 0.1s;">
+          <div class="card-body">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-medium text-gray-500 mb-2">Available Jobs</h3>
+                <p class="text-3xl font-bold text-emerald-600" id="availableCount">-</p>
+                <p class="text-sm text-gray-500 mt-1">Ready to accept</p>
+              </div>
+              <div class="p-3 bg-emerald-100 rounded-xl group-hover:bg-emerald-200 transition-colors">
+                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card cursor-pointer group animate-fade-in-up hover:scale-105 transition-transform" onclick="setFilter('in_progress')" style="animation-delay: 0.2s;">
+          <div class="card-body">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-medium text-gray-500 mb-2">In Progress</h3>
+                <p class="text-3xl font-bold text-blue-600" id="inProgressCount">-</p>
+                <p class="text-sm text-gray-500 mt-1">Currently working</p>
+              </div>
+              <div class="p-3 bg-blue-100 rounded-xl group-hover:bg-blue-200 transition-colors">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card cursor-pointer group animate-fade-in-up hover:scale-105 transition-transform" onclick="setFilter('completed')" style="animation-delay: 0.3s;">
+          <div class="card-body">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-medium text-gray-500 mb-2">Completed Today</h3>
+                <p class="text-3xl font-bold text-gray-600" id="completedCount">-</p>
+                <p class="text-sm text-gray-500 mt-1">Jobs finished</p>
+              </div>
+              <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-gray-200 transition-colors">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Job Filter Tabs -->
+    <div class="card mb-8 animate-fade-in-up" style="animation-delay: 0.4s;">
+      <div class="card-body">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex-1">
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Cleaning Tasks</h2>
+            <p class="text-gray-600">Manage and track your assignments efficiently</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="showNew" class="btn btn-primary">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              New Jobs
+            </button>
+            <button id="showInProgress" class="btn btn-outline">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              In Progress
+            </button>
+            <button id="showCompleted" class="btn btn-outline">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Completed
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Jobs Grid -->
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="jobsList">
+      <!-- Jobs will be loaded here -->
+    </div>
+
+    <!-- Job Details Modal -->
+    <div id="jobModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50" onclick="handleModalClick(event)">
+      <div class="bg-white rounded-xl max-w-sm w-full mx-4 overflow-hidden shadow-xl" role="dialog" aria-modal="true">
+        <div class="p-4" id="jobDetails">
+          <!-- Job details will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentFilter = 'new';
+    const userIdStr = localStorage.getItem('userId');
+    
+    if (!userIdStr) {
+      window.location.href = 'login.html';
+    }
+    
+    const userId = parseInt(userIdStr);
+    if (isNaN(userId)) {
+      console.error('Invalid user ID found in storage');
+      localStorage.removeItem('userId');
+      window.location.href = 'login.html';
+    }
+
+    // Update dashboard stats
+    async function updateStats() {
+      try {
+        const [newJobs, inProgressJobs, completedJobs] = await Promise.all([
+          fetch('http://localhost:8080/reports?status=new').then(r => r.json()),
+          fetch(`http://localhost:8080/reports?status=in_progress&assignedCleanerId=${userId}`).then(r => r.json()),
+          fetch(`http://localhost:8080/reports?status=completed&assignedCleanerId=${userId}&today=true`).then(r => r.json())
+        ]);
+
+        document.getElementById('availableCount').textContent = newJobs.length;
+        document.getElementById('inProgressCount').textContent = inProgressJobs.length;
+        document.getElementById('completedCount').textContent = completedJobs.length;
+        document.getElementById('lastUpdate').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+      } catch (error) {
+        console.error('Error updating stats:', error);
+      }
+    }
+
+    async function loadJobs() {
+      try {
+        const res = await fetch(`http://localhost:8080/reports?status=${currentFilter}&workerId=${userId}`);
+        if (!res.ok) throw new Error('Failed to fetch jobs');
+        const jobs = await res.json();
+        
+        const jobsList = document.getElementById('jobsList');
+        if (!jobs.length) {
+          jobsList.innerHTML = `
+            <div class="col-span-full">
+              <div class="bg-white rounded-xl p-8 text-center">
+                <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                  <rect x="6" y="6" width="36" height="36" rx="3" stroke-width="2"/>
+                  <path d="M14 24h20M24 14v20" stroke-width="2"/>
+                </svg>
+                <p class="text-lg font-medium text-gray-500">No ${currentFilter} jobs available</p>
+                <p class="text-sm text-gray-400 mt-1">Check back later for new assignments</p>
+              </div>
+            </div>`;
+          return;
+        }
+
+        jobsList.innerHTML = jobs.map(job => `
+          <div class="dashboard-card bg-white rounded-xl shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+               onclick="showJobDetails(${job.id})">
+            <div class="relative">
+              ${job.photoUrl ? `
+                <img src="http://localhost:8080${job.photoUrl}" alt="Waste site" class="w-full h-48 object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+              ` : `
+                <div class="w-full h-48 bg-green-50 flex items-center justify-center">
+                  <svg class="w-16 h-16 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                    <rect x="6" y="6" width="36" height="36" rx="3" stroke-width="2"/>
+                    <path d="M14 24h20M24 14v20" stroke-width="2"/>
+                  </svg>
+                </div>
+              `}
+              <div class="absolute top-4 left-4 flex gap-2">
+                <span class="status-badge ${getStatusClass(job.status)}">
+                  ${formatStatus(job.status)}
+                </span>
+                ${job.wasteType ? `
+                  <span class="status-badge bg-purple-100 text-purple-800">
+                    ${job.wasteType}
+                  </span>
+                ` : ''}
+              </div>
+              ${job.status === 'new' ? `
+                <div class="absolute bottom-4 right-4">
+                  <button onclick="event.stopPropagation(); acceptJob(${job.id})" 
+                          class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                    Accept Job
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="p-4">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <h3 class="font-semibold text-green-800 mb-1 line-clamp-1">
+                    ${job.location}
+                  </h3>
+                  <p class="text-sm text-gray-500 mb-2">
+                    Reported ${formatTimeAgo(job.createdAt)}
+                  </p>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm line-clamp-2 mb-3">
+                ${job.description || 'No description provided'}
+              </p>
+              <div class="flex items-center justify-between gap-2">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(job.location)}" 
+                   target="_blank"
+                   class="text-sm text-green-600 hover:text-green-700 inline-flex items-center"
+                   onclick="event.stopPropagation()">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  Get Directions
+                </a>
+                ${job.status === 'in_progress' ? `
+                  <button 
+                    onclick="event.stopPropagation(); completeJob('${job.id}')" 
+                    class="px-3 py-1 bg-green-100 text-green-700 hover:bg-green-200 rounded-lg text-sm font-medium transition-colors">
+                    Mark Complete
+                  </button>
+                ` : ''}
+                <button onclick="event.stopPropagation(); showJobDetails(${job.id})" 
+                        class="text-sm font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1">
+                  <span>View Details</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading jobs:', error);
+        document.getElementById('jobsList').innerHTML = `
+          <div class="col-span-full">
+            <div class="bg-white rounded-xl p-8 text-center text-red-500">
+              <p class="font-medium">Failed to load jobs. Please try again later.</p>
+            </div>
+          </div>`;
+      }
+    }
+
+    async function showJobDetails(jobId) {
+      const modal = document.getElementById('jobModal');
+      const detailsContainer = document.getElementById('jobDetails');
+      
+      try {
+        console.log('Starting to fetch job details for ID:', jobId); // Debug log
+        
+        // Show loading state
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Disable body scroll
+        detailsContainer.innerHTML = `
+          <div class="flex items-center justify-center p-8">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-green-600 border-t-transparent"></div>
+          </div>
+        `;
+
+        // Convert jobId to number
+        const numericJobId = parseInt(jobId);
+        if (isNaN(numericJobId)) {
+          throw new Error('Invalid job ID');
+        }
+
+        console.log('Fetching job details from server...'); // Debug log
+        const res = await fetch(`http://localhost:8080/reports/${numericJobId}`, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+        
+        console.log('Server response status:', res.status); // Debug log
+        const data = await res.json();
+        console.log('Received data:', data); // Debug log
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to fetch job details');
+        }
+        
+        if (!data || !data.id) {
+          throw new Error('Invalid job data received');
+        }
+
+        document.getElementById('jobDetails').innerHTML = `
+          <div class="flex justify-between items-start mb-6">
+            <div class="flex flex-col gap-2">
+              <div class="flex gap-2">
+                <span class="status-badge ${getStatusClass(data.status)}">
+                  ${formatStatus(data.status)}
+                </span>
+                ${data.wasteType ? `
+                  <span class="status-badge bg-purple-100 text-purple-800">
+                    ${data.wasteType}
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="text-xl font-bold text-green-800">Job #${data.id}</h3>
+            </div>
+            <button onclick="closeJobModal()" class="text-gray-500 hover:text-gray-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-6">
+            ${data.photoUrl ? `
+              <div class="rounded-lg overflow-hidden shadow-lg">
+                <img src="http://localhost:8080${data.photoUrl}" alt="Waste site" class="w-full h-40 object-cover">
+              </div>
+            ` : `
+              <div class="bg-gray-50 rounded-lg p-8 text-center">
+                <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                  <rect x="6" y="6" width="36" height="36" rx="3" stroke-width="2"/>
+                  <path d="M14 24h20M24 14v20" stroke-width="2"/>
+                </svg>
+                <p class="text-gray-500">No photo available</p>
+              </div>
+            `}
+
+            <div class="bg-green-50 rounded-lg p-4">
+              <label class="block text-sm font-medium text-green-800 mb-1">Location</label>
+              <p class="text-green-900 font-medium mb-2">${data.location}</p>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(data.location)}" 
+                 target="_blank"
+                 class="inline-flex items-center text-sm text-green-600 hover:text-green-700">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Get Directions
+              </a>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-500 mb-1">Description</label>
+              <p class="text-gray-700 bg-gray-50 rounded-lg p-4">${data.description || 'No description provided'}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-blue-50 rounded-lg p-3">
+                <label class="block text-sm font-medium text-blue-800 mb-1">Reported</label>
+                <p class="text-blue-900">${formatDate(data.createdAt)}</p>
+              </div>
+              ${data.status === 'completed' ? `
+                <div class="bg-green-50 rounded-lg p-3">
+                  <label class="block text-sm font-medium text-green-800 mb-1">Completed</label>
+                  <p class="text-green-900">${formatDate(data.completedAt)}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-col gap-3 pt-4 border-t border-gray-200">
+              ${data.status === 'new' ? `
+                <button onclick="acceptJob(${data.id})" 
+                        class="w-full px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition flex items-center justify-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Accept Job
+                </button>
+              ` : data.status === 'in_progress' ? `
+                <button onclick="completeJob(${data.id})"
+                        class="w-full px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition flex items-center justify-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Mark as Completed
+                </button>
+              ` : ''}
+              <div class="text-sm text-gray-500 text-center">
+                ${data.status === 'new' ? 'This job is available for pickup' :
+                  data.status === 'in_progress' ? 'Currently working on this job' :
+                  'This job has been completed'}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('jobModal').classList.remove('hidden');
+      } catch (error) {
+        console.error('Error showing job details:', error);
+        detailsContainer.innerHTML = `
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-6">
+              <h3 class="text-xl font-bold text-red-600">Error</h3>
+              <button onclick="closeJobModal()" class="text-gray-500 hover:text-gray-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="bg-red-50 rounded-lg p-4 mb-4">
+              <div class="flex items-center">
+                <svg class="w-6 h-6 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <p class="text-red-800">${error.message || 'Failed to load job details. Please try again.'}</p>
+              </div>
+            </div>
+            <button onclick="closeJobModal()" 
+                    class="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition">
+              Close
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    async function acceptJob(jobId) {
+      try {
+        // Show loading state
+        const button = event.target;
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Accepting...';
+
+        // Convert both IDs to numbers
+        const numericJobId = parseInt(jobId);
+        const numericCleanerId = parseInt(userId);
+
+        if (isNaN(numericJobId) || isNaN(numericCleanerId)) {
+          throw new Error('Invalid job ID or cleaner ID');
+        }
+
+        const res = await fetch(`http://localhost:8080/reports/${numericJobId}/accept?cleanerId=${numericCleanerId}`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await res.json();
+        
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to accept job');
+        }
+
+        // Show success message
+        alert('Job accepted successfully!');
+        closeJobModal();
+        await loadJobs();
+        await updateStats();
+      } catch (error) {
+        console.error('Error accepting job:', error);
+        alert(error.message || 'Failed to accept job. Please try again.');
+      } finally {
+        // Reset button state if we can find it
+        const button = event?.target;
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Accept Job';
+        }
+      }
+    }
+
+    async function completeJob(jobId) {
+      try {
+        // Show loading state
+        const button = event.target;
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Completing...';
+
+        // Convert jobId to number
+        const numericJobId = parseInt(jobId);
+        const numericCleanerId = parseInt(userId);
+
+        if (isNaN(numericJobId) || isNaN(numericCleanerId)) {
+          throw new Error('Invalid job ID or cleaner ID');
+        }
+
+        const res = await fetch(`http://localhost:8080/reports/${numericJobId}/complete?cleanerId=${numericCleanerId}`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await res.json();
+        
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to complete job');
+        }
+
+        // Show success message
+        alert('Job completed successfully!');
+        closeJobModal();
+        await loadJobs();
+        await updateStats();
+      } catch (error) {
+        console.error('Error completing job:', error);
+        alert(error.message || 'Failed to complete job. Please try again.');
+      } finally {
+        // Reset button state if we can find it
+        const button = event?.target;
+        if (button) {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      }
+    }
+
+    function handleModalClick(event) {
+      // If clicked element is the modal backdrop (not the modal content)
+      if (event.target.id === 'jobModal') {
+        closeJobModal();
+      }
+    }
+
+    function closeJobModal() {
+      document.getElementById('jobModal').classList.add('hidden');
+      // Enable body scroll
+      document.body.style.overflow = 'auto';
+    }
+
+    function setFilter(status) {
+      currentFilter = status;
+      const buttons = {
+        'new': document.getElementById('showNew'),
+        'in_progress': document.getElementById('showInProgress'),
+        'completed': document.getElementById('showCompleted')
+      };
+      
+      Object.values(buttons).forEach(btn => {
+        btn.classList.remove('bg-green-600', 'bg-blue-600', 'bg-gray-600', 'text-white');
+      });
+      
+      switch(status) {
+        case 'new':
+          buttons.new.classList.add('bg-green-600', 'text-white');
+          break;
+        case 'in_progress':
+          buttons.in_progress.classList.add('bg-blue-600', 'text-white');
+          break;
+        case 'completed':
+          buttons.completed.classList.add('bg-gray-600', 'text-white');
+          break;
+      }
+      
+      loadJobs();
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'new': return 'status-new';
+        case 'in_progress': return 'status-in-progress';
+        case 'completed': return 'status-completed';
+        default: return 'status-new';
+      }
+    }
+
+    function formatStatus(status) {
+      return status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatTimeAgo(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      const now = new Date();
+      const seconds = Math.floor((now - date) / 1000);
+      
+      let interval = Math.floor(seconds / 31536000);
+      if (interval > 1) return interval + ' years ago';
+      if (interval === 1) return 'a year ago';
+      
+      interval = Math.floor(seconds / 2592000);
+      if (interval > 1) return interval + ' months ago';
+      if (interval === 1) return 'a month ago';
+      
+      interval = Math.floor(seconds / 86400);
+      if (interval > 1) return interval + ' days ago';
+      if (interval === 1) return 'yesterday';
+      
+      interval = Math.floor(seconds / 3600);
+      if (interval > 1) return interval + ' hours ago';
+      if (interval === 1) return 'an hour ago';
+      
+      interval = Math.floor(seconds / 60);
+      if (interval > 1) return interval + ' minutes ago';
+      if (interval === 1) return 'a minute ago';
+      
+      return 'just now';
+    }
+
+    // Event listeners for filter buttons
+    document.getElementById('showNew').onclick = () => setFilter('new');
+    document.getElementById('showInProgress').onclick = () => setFilter('in_progress');
+    document.getElementById('showCompleted').onclick = () => setFilter('completed');
+
+    // Close modal when clicking outside
+    document.getElementById('jobModal').onclick = (e) => {
+      if (e.target === document.getElementById('jobModal')) {
+        closeJobModal();
+      }
+    };
+
+    // Logout button handler
+    document.getElementById('logoutBtn').onclick = () => {
+      localStorage.removeItem('userId');
+      window.location.href = 'login.html';
+    };
+
+    // Load initial data
+    window.addEventListener('DOMContentLoaded', () => {
+      loadJobs();
+      updateStats();
+      // Load worker name
+      fetch(`http://localhost:8080/workers/${userId}`)
+        .then(res => res.json())
+        .then(worker => {
+          document.getElementById('welcomeName').textContent = worker.name;
+          document.getElementById('workerName').textContent = worker.name;
+        })
+        .catch(console.error);
+    });
+
+    // Set up automatic refresh every 60 seconds
+    setInterval(() => {
+      loadJobs();
+      updateStats();
+    }, 60000);
+  </script>
+</body>
+</html>

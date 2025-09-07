@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report History – CleanZone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="enhanced-styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    .status-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-pending {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+    }
+    .status-in-progress {
+      background-color: #DBEAFE;
+      color: #1E40AF;
+      border: 1px solid #3B82F6;
+    }
+    .status-completed {
+      background-color: #D1FAE5;
+      color: #065F46;
+      border: 1px solid #10B981;
+    }
+    .report-card {
+      animation: fadeInUp 0.6s ease-out;
+      transition: all 0.3s ease;
+    }
+    .report-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stats-card {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+    .empty-state {
+      background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .btn-outline {
+      border: 2px solid #10B981;
+      color: #10B981;
+      background: transparent;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-outline:hover {
+      background: #10B981;
+      color: white;
+    }
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .card-body {
+      padding: 1.5rem;
+    }
+    .status-badge {
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border: 1px solid;
+    }
+    @keyframes animate-fade-in-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: animate-fade-in-up 0.6s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-green-100 min-h-screen text-green-900 transition-colors duration-300">
+  <!-- Floating bubbles background -->
+  <div class="bubble bubble1"></div>
+  <div class="bubble bubble2"></div>
+  <div class="bubble bubble3"></div>
+
+  <!-- Navigation Header -->
+  <nav class="fixed top-0 left-0 w-full bg-white/90 shadow z-20 backdrop-blur">
+    <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+      <div class="font-extrabold text-2xl text-green-600 tracking-wide">CleanZone</div>
+      <ul class="flex gap-6 font-semibold text-green-900">
+        <li><a href="index.html" class="hover:text-green-600 transition">Home</a></li>
+        <li><a href="#" class="text-green-600">History</a></li>
+        <li><a href="report.html" class="hover:text-green-600 transition">Report</a></li>
+      </ul>
+      <div class="flex items-center">
+        <button id="logoutBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
+    <!-- Hero Section -->
+    <section class="text-center mb-12 animate-fade-in-up">
+      <h1 class="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent mb-4 leading-tight">
+        Report History
+      </h1>
+      <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-8">
+        Track your waste reports and see the impact you're making in your community.
+      </p>
+    </section>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" id="statsCards">
+      <div class="stats-card rounded-xl p-6 text-center animate-fade-in-up" style="animation-delay: 0.1s;">
+        <div class="text-3xl font-bold mb-2" id="totalReports">0</div>
+        <div class="text-green-100">Total Reports</div>
+      </div>
+      <div class="stats-card rounded-xl p-6 text-center animate-fade-in-up" style="animation-delay: 0.2s;">
+        <div class="text-3xl font-bold mb-2" id="completedReports">0</div>
+        <div class="text-green-100">Completed</div>
+      </div>
+      <div class="stats-card rounded-xl p-6 text-center animate-fade-in-up" style="animation-delay: 0.3s;">
+        <div class="text-3xl font-bold mb-2" id="inProgressReports">0</div>
+        <div class="text-green-100">In Progress</div>
+      </div>
+    </div>
+    
+    <!-- Reports List -->
+    <div class="space-y-6" id="reportsList">
+      <!-- Reports will be loaded here -->
+    </div>
+  </main>
+
+  <script>
+    // Fetch and display report history
+    async function loadReportHistory() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:8080/my-reports?userId=${userId}`);
+        if (!res.ok) throw new Error('Failed to fetch reports');
+        const reports = await res.json();
+        
+        // Update stats
+        updateStats(reports);
+        
+        const reportsList = document.getElementById('reportsList');
+        if (!reports.length) {
+          reportsList.innerHTML = `
+            <div class="empty-state rounded-2xl p-12 text-center border-2 border-green-200">
+              <div class="mb-6">
+                <svg class="w-24 h-24 mx-auto text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-700 mb-4">No Reports Yet</h3>
+              <p class="text-gray-600 mb-8 max-w-md mx-auto">Start making a difference in your community by reporting waste issues.</p>
+              <a href="report.html" class="btn-primary inline-flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Report New Waste
+              </a>
+            </div>`;
+          return;
+        }
+
+        reportsList.innerHTML = reports.map((report, index) => `
+          <div class="report-card card" style="animation-delay: ${index * 100}ms">
+            <div class="card-body">
+              <div class="flex items-start justify-between mb-4">
+                <div class="flex-1">
+                  <div class="flex items-center gap-3 mb-3">
+                    <span class="status-badge ${getStatusClass(report.status)}">
+                      ${getStatusIcon(report.status)}
+                      ${formatStatus(report.status)}
+                    </span>
+                    <span class="text-sm text-gray-500 flex items-center gap-1">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                      </svg>
+                      ${formatDate(report.createdAt)}
+                    </span>
+                  </div>
+                  <h3 class="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    ${report.location}
+                  </h3>
+                  ${report.wasteType ? `
+                    <div class="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 rounded-full text-sm text-gray-700 mb-3">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                      ${report.wasteType}
+                    </div>
+                  ` : ''}
+                  ${report.description ? `
+                    <p class="text-gray-600 mb-4 leading-relaxed">${report.description}</p>
+                  ` : ''}
+                </div>
+                ${report.photoUrl ? `
+                  <div class="ml-6">
+                    <img src="${report.photoUrl}" alt="Waste photo" class="w-32 h-32 object-cover rounded-xl shadow-lg border-2 border-gray-100">
+                  </div>
+                ` : ''}
+              </div>
+              
+              <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                <a href="https://www.google.com/maps/search/${encodeURIComponent(report.location)}" 
+                   target="_blank"
+                   class="btn-outline text-sm">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  View on Map
+                </a>
+                ${report.status === 'completed' ? `
+                  <span class="text-emerald-600 flex items-center gap-2 font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Completed ${formatDate(report.completedAt)}
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading reports:', error);
+        document.getElementById('reportsList').innerHTML = `
+          <div class="text-center text-red-500 py-8">
+            <p class="text-lg font-medium">Failed to load reports</p>
+            <button onclick="loadReportHistory()" class="mt-4 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition">
+              Try Again
+            </button>
+          </div>`;
+      }
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'pending': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'in_progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'completed': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      }
+    }
+
+    function getStatusIcon(status) {
+      switch (status) {
+        case 'pending': 
+          return '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+        case 'in_progress': 
+          return '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+        case 'completed': 
+          return '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+        default: 
+          return '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      }
+    }
+
+    function formatStatus(status) {
+      return status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function updateStats(reports) {
+      const totalReports = reports.length;
+      const completedReports = reports.filter(r => r.status === 'completed').length;
+      const inProgressReports = reports.filter(r => r.status === 'in_progress').length;
+
+      // Update stats cards with animation
+      setTimeout(() => {
+        document.getElementById('totalReports').textContent = totalReports;
+        document.getElementById('completedReports').textContent = completedReports;
+        document.getElementById('inProgressReports').textContent = inProgressReports;
+      }, 300);
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.removeItem('userId');
+      window.location.href = 'login.html';
+    };
+
+    // Load reports when page loads
+    window.addEventListener('DOMContentLoaded', loadReportHistory);
+
+    // Set up automatic refresh every 30 seconds
+    setInterval(loadReportHistory, 30000);
+  </script>
+</body>
+</html>
